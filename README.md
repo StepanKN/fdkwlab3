@@ -28,3 +28,7 @@
 ```powershell
 python -m converter.app
 ```
+
+## Запуск unit-тестов
+
+Из корня репозитория выполните `python -m unittest discover -s tests -v`. Тесты используют локальные XML-образцы и подменяют сетевые запросы.
