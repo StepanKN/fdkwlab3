@@ -217,6 +217,14 @@ def load_latest_rates(
                 f"Превышен таймаут ожидания ответа от НБМ ({query_date.isoformat()})."
             ) from exc
         except urllib.error.HTTPError as exc:
+            # НБМ может отвечать пустым HTTP 404 при отсутствии публикации.
+            with exc:
+                if exc.code == 404:
+                    try:
+                        if not exc.read(1):
+                            continue
+                    except OSError as read_error:
+                        raise RatesTransportError("Не удалось прочитать ответ НБМ.") from read_error
             raise RatesTransportError(f"Ошибка HTTP {exc.code} при обращении к НБМ.") from exc
         except (urllib.error.URLError, OSError) as exc:
             raise RatesTransportError(f"Сетевая ошибка при обращении к НБМ: {exc}") from exc
